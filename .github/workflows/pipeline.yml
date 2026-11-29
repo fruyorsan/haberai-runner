@@ -327,21 +327,25 @@ jobs:
       # web push AYNI dosyayi kullanir; boylece WhatsApp/X onizlemesi ve Windows
       # bildirimi dis CDN'in (wsrv.nl) soguk donusumunu beklemez, gorselsiz
       # kalmaz. Yalnizca eksik dosyalar uretilir (tur basina 120).
+      # --gun=10 (29.11.2026): pencere 3 gundu, yani 3 gunden eski her haberin
+      # og:image'i dogrudan WebP kaliyordu; WhatsApp WebP'yi kart gorseli olarak
+      # her zaman kabul etmez. Dosya butcesi (dist ~14.8 bin / 20 bin sinir)
+      # 10 gunu kaldiriyor: +~250 haber x 2 dosya.
       - name: Sosyal gorsel (1200x630 JPEG)
         continue-on-error: true
-        run: node scripts/kapak-uret.mjs --sosyal --gun=3 --limit=120
+        run: node scripts/kapak-uret.mjs --sosyal --gun=10 --limit=120
 
-      # Depo sismesin: 480px / 1200x630 kucuk kopyalar son 3 gunle sinirlanir.
+      # Depo sismesin: 480px / 1200x630 kucuk kopyalar son 10 gunle sinirlanir.
       # ANA KAPAKLAR SILINMEZ (2026-11-04): eskiden silinip haberin `image`
       # alani kaynak sitenin fotografina donduruluyordu; bu, arsiv
       # yerellestirmesini her turda geri aliyordu. Dosya butcesi uygun
-      # (5.700 ana kapak / 20.000 sinir).
+      # (6.700 ana kapak / 20.000 sinir).
       - name: Kapak temizligi
         continue-on-error: true
-        # --varyant-gun=3: 480px ve 1200x630 sosyal kopyalar yalnizca son 3 gun
-        # tutulur. Ana kapak indekste kaldigi surece korunur; eski haberlerin
-        # kucuk kopyalari silinir ve kod wsrv yedegine duser.
-        run: node scripts/kapak-temizle.mjs --gun=3 --varyant-gun=3
+        # --varyant-gun=10: 480px ve 1200x630 sosyal kopyalar son 10 gun tutulur.
+        # Mobil listede kart gorseli 89 KB yerine 21 KB iner (LCP/veri kazanci) ve
+        # og:image JPEG kalir. 10 gunden eski haberlerde kod WebP'ye duser.
+        run: node scripts/kapak-temizle.mjs --gun=3 --varyant-gun=10
 
       # KIRIK KAPAK ONARIMI: `image` yerel /kapak/... adresini gosteriyor ama
       # dosya yoksa (uretim yarida kalmis ya da commit edilmemis) sayfada kirik
