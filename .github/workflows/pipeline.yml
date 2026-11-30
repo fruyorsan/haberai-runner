@@ -133,6 +133,23 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
         run: npm run indexnow
 
+      # GOVDE DERINLESTIRME (30.11.2026): Search Console "Tarandi - su anda
+      # dizine eklenmis degil" havuzu 3.109 sayfa; ortak ozellikleri ince govde
+      # (~250 kelime). Burada kaynak metni bulunan haberler 400-500 kelimeye
+      # cikarilir; cikti uydurma korumasindan gecmeden arsive yazilmaz.
+      # VARSAYILAN KAPALI: Groq/Gemini kotasi haber uretimine aittir. Acmak icin
+      #   gh variable set DERINLESTIR --body "1" --repo fruyorsan/haberai-runner
+      # ve haftada bir 10-15 haber icin acik birakin.
+      - name: Govde derinlestirme
+        if: vars.DERINLESTIR == '1'
+        continue-on-error: true
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+        run: node scripts/derinlestir.mjs --gun=10 --esik=330 --limit=10 --kaydet
+
       # INDEKS CEKIRDEGI: site haritasina girecek haberleri secer (kalite
       # kapisini gecen TUM haberler; kota yok, 400 gunluk pencere). Sonuc
       # data/indeks.json'a yazilir; site derlemesi bu dosyaya gore sitemap'i
